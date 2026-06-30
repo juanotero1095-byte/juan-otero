@@ -225,7 +225,15 @@ export default function App() {
 
   // Guard for no logged-in session
   if (!currentUser) {
-    return <AuthScreen settings={settings} onLoginSuccess={handleLoginSuccess} />;
+    return (
+      <AuthScreen 
+        settings={settings} 
+        onLoginSuccess={handleLoginSuccess} 
+        clubs={clubs}
+        activeClubId={activeClubId}
+        onSelectClub={setActiveClubId}
+      />
+    );
   }
 
   return (

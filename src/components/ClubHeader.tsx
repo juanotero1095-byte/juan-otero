@@ -1,5 +1,5 @@
-import React from 'react';
-import { Shield, Settings, Users, Image as ImageIcon, Eye, LogOut, User as UserIcon, FileText } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Shield, Settings, Users, Image as ImageIcon, Eye, LogOut, User as UserIcon, FileText, ChevronDown } from 'lucide-react';
 import { ClubSettings, AppRole, UserSession, RegisteredClub } from '../types';
 
 interface ClubHeaderProps {
@@ -33,6 +33,21 @@ export default function ClubHeader({
     { id: 'gallery', label: 'Galería', icon: ImageIcon },
   ];
 
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   return (
     <header 
       className="sticky top-0 z-40 w-full transition-all duration-300 shadow-md border-b backdrop-blur-md bg-[#0A0B0E]/95 border-red-500/10"
@@ -51,20 +66,69 @@ export default function ClubHeader({
               </span>
             </div>
 
-            {/* Club Switcher dropdown */}
-            <div className="flex items-center gap-2 bg-[#16191F] hover:bg-[#1E232B] px-3.5 py-2 rounded-xl border border-white/5 transition-all">
-              <span className="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-wider">Ver Club:</span>
-              <select
-                value={activeClubId}
-                onChange={(e) => onSelectClub(e.target.value)}
-                className="bg-transparent text-xs font-black text-red-500 focus:outline-none cursor-pointer outline-none font-sans"
+            {/* Club Switcher custom dropdown */}
+            <div className="relative z-50" ref={dropdownRef}>
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center gap-2 bg-[#16191F] hover:bg-[#1E232B] px-3.5 py-2 rounded-xl border border-white/5 hover:border-red-500/25 transition-all text-left cursor-pointer outline-none"
               >
-                {clubs.map(c => (
-                  <option key={c.id} value={c.id} className="bg-[#16191F] text-white">
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                <span className="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-wider select-none">Ver Club:</span>
+                <span className="text-xs font-black text-red-500 flex items-center gap-1 select-none">
+                  {settings.shortName}
+                  <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                </span>
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute left-0 mt-2 w-64 bg-[#16191F] border border-white/10 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <p className="text-[9px] font-mono font-bold text-slate-500 px-3 py-1.5 uppercase tracking-wider border-b border-white/5 mb-1.5 select-none">
+                    Seleccionar Club Activo
+                  </p>
+                  <div className="space-y-1 max-h-[250px] overflow-y-auto">
+                    {clubs.map((c) => {
+                      const isActive = c.id === activeClubId;
+                      return (
+                        <button
+                          key={c.id}
+                          onClick={() => {
+                            onSelectClub(c.id);
+                            setDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-all cursor-pointer group ${
+                            isActive 
+                              ? 'bg-red-950/20 text-white font-bold' 
+                              : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                          }`}
+                        >
+                          {c.badgeUrl ? (
+                            <img 
+                              src={c.badgeUrl} 
+                              alt={c.name} 
+                              className="w-6 h-6 rounded-full object-cover border border-white/10"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs">
+                              🛡️
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold truncate group-hover:text-red-500 transition-colors">
+                              {c.name}
+                            </p>
+                            <p className="text-[9px] text-slate-500">Fundado en {c.foundedYear}</p>
+                          </div>
+                          {isActive && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
