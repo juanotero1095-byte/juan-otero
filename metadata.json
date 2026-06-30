@@ -1,0 +1,8 @@
+{
+  "name": "futbolclubapp",
+  "description": "Una aplicación para gestionar planteles, escudos, fotos y noticias para administradores e hinchas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
